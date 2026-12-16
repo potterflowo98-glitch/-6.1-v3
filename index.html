@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Тайный Санта 6.1</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(circle at 50% 0%, #1b2a4a 0%, #0a0f1e 70%);
+  font-family: 'Trebuchet MS', 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1 {
+  flex: none;
+  text-align: center;
+  font-family: 'Trebuchet MS', 'Segoe UI', Roboto, Arial, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-size: clamp(18px, min(5.4vw, 5.4vh), 36px);
+  margin: clamp(6px, 2vh, 24px) 0 clamp(6px, 1.2vh, 12px);
+  padding: 0 10px;
+  line-height: 1.15;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe082 48%, #ffb300 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #b71c1c) drop-shadow(0 4px 10px rgba(0, 0, 0, .55));
+}
+
+/* Поле «Твоё имя» */
+#yourName {
+  flex: none;
+  display: block;
+  width: min(320px, 82vw);
+  margin: 0 0 clamp(6px, 1.4vh, 14px);
+  padding: clamp(6px, 1.2vh, 10px) 14px;
+  font-family: inherit;
+  font-size: 16px;
+  color: #fff;
+  background: rgba(255,255,255,.1);
+  border: 2px solid #43a047;
+  border-radius: 12px;
+  text-align: center;
+  letter-spacing: .02em;
+  outline: none;
+}
+#yourName::placeholder { color: #9fb3d0; opacity: 1; }
+#yourName:focus { border-color: #ffd54f; background: rgba(255,255,255,.16); }
+
+/* Зона колеса: занимает всё свободное место по центру */
+#wheelWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 50;
+}
+#wheelStage {
+  width: min(92vw, 58vh, 440px);
+  width: min(92vw, 58dvh, 440px);
+  height: auto;
+  transition: transform 1.5s ease;
+  will-change: transform;
+}
+#wheelCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Кнопка прокрут (внизу экрана) */
+#scrollBtn {
+  flex: none;
+  position: relative;
+  z-index: 60;
+  margin: clamp(6px, 1.4vh, 14px) 0 clamp(14px, 4vh, 36px);
+  padding: clamp(8px, 1.5vh, 12px) clamp(16px, 5vw, 24px);
+  font-family: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: clamp(14px, min(4vw, 4.2vh), 18px);
+  color: #fff;
+  background: linear-gradient(145deg, #ef5350, #b71c1c);
+  border: 3px solid #43a047;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.25);
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  touch-action: manipulation;
+}
+#scrollBtn:active { transform: scale(.97); }
+
+/* Снег */
+.snow {
+  position: fixed;
+  top: -5vh;
+  color: #fff;
+  pointer-events: none;
+  z-index: 1;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes fall {
+  to { transform: translateY(115vh); }
+}
+
+/* Результат (одно имя по центру экрана) */
+#popupCenter {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 92vw;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 100;
+  text-align: center;
+  padding: clamp(18px, 4vw, 28px) clamp(24px, 7vw, 48px);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #ef5350, #b71c1c);
+  border: 4px solid #43a047;
+  box-shadow: 0 0 40px rgba(0,0,0,.7);
+}
+#popupCenter.show { opacity: 1; }
+#popupCenter .gift { font-size: clamp(30px, 8vw, 46px); }
+#popupCenter .name {
+  display: block;
+  font-weight: 900;
+  letter-spacing: .01em;
+  font-size: clamp(22px, 7vw, 44px);
+  margin-top: 8px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe082 55%, #ffb300 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .65));
+}
+
+/* Экран приветствия (везде: ПК, планшеты, телефоны) */
+#greeting {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding:
+    calc(24px + env(safe-area-inset-top))
+    calc(20px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom))
+    calc(20px + env(safe-area-inset-left));
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #1b2a4a 0%, #0a0f1e 70%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .8s ease, visibility 0s linear 0s;
+}
+#greeting.hide {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .8s ease, visibility 0s linear .8s;
+}
+#greeting .tree {
+  font-size: clamp(44px, min(14vw, 15vh), 110px);
+  line-height: 1;
+  animation: treePulse 2s ease-in-out infinite;
+}
+@keyframes treePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+#greeting h2 {
+  margin: clamp(6px, 1.6vh, 18px) 0 6px;
+  max-width: 95vw;
+  font-weight: 900;
+  font-size: clamp(34px, min(11vw, 13vh), 84px);
+  line-height: 1.1;
+  letter-spacing: .02em;
+  background: linear-gradient(180deg, #fff6d5 0%, #ffd54f 42%, #ff8f00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #b71c1c) drop-shadow(0 0 22px rgba(255, 193, 7, .5));
+  animation: hohoho 1.6s ease-in-out infinite;
+  overflow-wrap: anywhere;
+}
+@keyframes hohoho {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.06); }
+}
+#greeting .sub {
+  margin: 0;
+  max-width: min(92vw, 640px);
+  min-height: 1.4em;
+  font-weight: 600;
+  letter-spacing: .03em;
+  font-size: clamp(15px, min(4.6vw, 4.8vh), 25px);
+  line-height: 1.35;
+  color: #e3ecff;
+  text-shadow: 0 0 14px rgba(120, 170, 255, .35), 0 2px 4px rgba(0, 0, 0, .55);
+  overflow-wrap: anywhere;
+}
+#greeting .sub.swap { animation: greetSwap .5s ease; }
+@keyframes greetSwap {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+#greeting .hint {
+  margin: clamp(8px, 1.8vh, 18px) 0 0;
+  font-size: clamp(11px, min(3.4vw, 3.6vh), 15px);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #ffd54f;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+  animation: hintPulse 1.8s ease-in-out infinite;
+}
+@keyframes hintPulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+
+/* Метель (переход между приветствием и сайтом) */
+#blizzard {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+  background: radial-gradient(circle at 50% 40%, rgba(220,235,255,.28) 0%, rgba(180,205,235,.12) 55%, rgba(140,170,210,.05) 100%);
+}
+#blizzard.active { opacity: 1; }
+#blizzardCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #greeting .tree, #greeting h2, #greeting .hint, #greeting .sub.swap { animation: none; }
+}
+
+/* ===== Админ-панель (открывается вводом «vd») ===== */
+#adminPanel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(10px + env(safe-area-inset-top))
+    calc(10px + env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    calc(10px + env(safe-area-inset-left));
+  background: rgba(4, 8, 18, .84);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+#adminPanel.show { display: flex; }
+.adminCard {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: #101a30;
+  border: 2px solid #43a047;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #e8eefc;
+  text-align: left;
+  box-shadow: 0 0 40px rgba(0, 0, 0, .7);
+}
+.adminCard h2 { margin: 0 0 6px; font-size: 20px; color: #ffd54f; font-weight: 800; }
+.adminCard label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 700; color: #9fb3d0; }
+.adminCard textarea, .adminCard input[type=text] {
+  width: 100%;
+  background: #0a1222;
+  color: #fff;
+  border: 1px solid #2e4a72;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  resize: vertical;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.adminCard textarea:focus, .adminCard input[type=text]:focus { border-color: #ffd54f; }
+#adminNames { min-height: 140px; }
+#adminGreet { min-height: 96px; }
+#adminBackup { min-height: 90px; font-size: 12px !important; }
+.adminRowBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.adminBtn {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #43a047;
+  background: linear-gradient(145deg, #ef5350, #b71c1c);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.adminBtn.sec { background: #16233d; border-color: #2e4a72; }
+.adminBtn:active { transform: scale(.98); }
+.adminStat { margin: 10px 0 2px; font-size: 13px; color: #9fb3d0; line-height: 1.35; }
+.adminStatus { min-height: 1.2em; margin-top: 8px; font-size: 13px; line-height: 1.35; color: #81c784; }
+.adminStatus.error { color: #ef9a9a; }
+#adminLinkRow { display: none; margin-top: 8px; }
+#adminLink { font-size: 12px !important; }
+.adminDetails { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 8px; }
+.adminDetails summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #9fb3d0; }
+.adminDetails textarea { margin-top: 8px; }
+#adminLog {
+  max-height: 110px;
+  overflow: auto;
+  margin-top: 6px;
+  font-size: 13px;
+  background: #0a1222;
+  border: 1px solid #1e3254;
+  border-radius: 8px;
+  padding: 8px;
+}
+.adminRow { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.adminRow:last-child { border-bottom: none; }
+.adminLogHead { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #ffd54f; font-weight: 700; margin-top: 12px; }
+.adminBadge {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #43a047;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.adminNote { font-size: 11px; color: #7f93b3; margin: 0 0 4px; }
+.logCard {
+  background: #0a1222;
+  border: 1px solid #1e3254;
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin-top: 6px;
+}
+.logLine { font-size: 14px; line-height: 1.35; word-break: break-word; }
+.logWho { color: #ffe082; font-weight: 700; }
+.logArrow { color: #66bb6a; font-weight: 700; }
+.logRes { color: #ffffff; font-weight: 700; }
+.logTime { font-size: 11px; color: #7f93b3; margin-top: 2px; }
+#adminLog.empty { color: #7f93b3; font-size: 13px; }
+@keyframes adminPop {
+  from { transform: translateY(12px) scale(.97); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+#adminPanel.show .adminCard { animation: adminPop .2s ease; }
+
+/* ===== Оптимизация под все устройства ===== */
+
+/* Телефоны/планшеты в альбомной ориентации с низким экраном:
+   колесо справа во всю высоту, заголовок/поле/кнопка — слева */
+@media (orientation: landscape) and (max-height: 540px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    justify-items: center;
+    column-gap: 10px;
+  }
+  h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 2px 0 4px;
+    font-size: clamp(15px, min(4vw, 7vh), 26px);
+    max-width: 46vw;
+  }
+  #yourName {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(300px, 42vw);
+    margin: 2px 0 4px;
+    font-size: 16px;
+    padding: 5px 10px;
+  }
+  #scrollBtn {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 4px 0 2px;
+    padding: 6px 12px;
+    font-size: clamp(12px, min(3.4vw, 4.6vh), 16px);
+    min-height: 40px;
+  }
+  #wheelWrap {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: 100%;
+    height: 96vh;
+    height: 96dvh;
+    min-height: 0;
+    align-self: center;
+  }
+  #wheelStage {
+    width: min(45vw, 92vh, 440px);
+    width: min(45vw, 92dvh, 440px);
+  }
+  #greeting .tree { font-size: clamp(34px, min(12vh, 12vw), 80px); }
+  #greeting h2 { font-size: clamp(26px, min(13vh, 12vw), 64px); margin: 2px 0; }
+  #greeting .sub { font-size: clamp(13px, min(5vh, 4vw), 22px); min-height: 0; }
+  #greeting .hint { margin-top: 4px; font-size: 10px; }
+}
+
+/* Очень низкие экраны (например, 320×480): компактные отступы */
+@media (max-height: 520px) and (orientation: portrait) {
+  #greeting .tree { display: none; }
+  #greeting .hint { display: none; }
+  h1 { font-size: 18px; margin: 6px 0; }
+  #scrollBtn { margin-bottom: 10px; }
+}
+
+/* Сенсорные устройства: удобные размеры нажатия */
+@media (hover: none) and (pointer: coarse) {
+  #scrollBtn { min-height: 44px; }
+  .adminBtn { min-height: 44px; }
+  #yourName { min-height: 44px; font-size: 16px; }
+}
+
+/* Планшеты (портрет): чуть крупнее колесо */
+@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) {
+  #wheelStage {
+    width: min(88vw, 60vh, 460px);
+    width: min(88vw, 60dvh, 460px);
+  }
+}
+
+/* Уважаем уменьшение анимации: снег и метель не грузят устройство */
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+  #wheelStage { transition-duration: .01s; }
+}
+</style>
+</head>
+<body>
+<h1>🎄 Тайный Санта</h1>
+<input type="text" id="yourName" placeholder="Твоё имя" class="yourNameInput" autocomplete="off" spellcheck="false">
+<button id="scrollBtn">🖱 Прокрутить</button>
+
+<div id="popupCenter">
+  <div class="gift">🎁</div>
+  <span class="name" id="resultName"></span>
+</div>
+
+<div id="wheelWrap">
+  <div id="wheelStage">
+    <canvas id="wheelCanvas" width="440" height="440"></canvas>
+  </div>
+</div>
+
+<div id="greeting" role="dialog" aria-label="Приветствие">
+  <div class="tree">🎄</div>
+  <h2>Хо-хо-хо!</h2>
+  <p class="sub" id="greetSub">Приветствую тебя на Тайном Санте 6.1</p>
+  <p class="hint">Нажми, чтобы продолжить</p>
+</div>
+
+<div id="adminPanel" aria-hidden="true">
+  <div class="adminCard" role="dialog" aria-modal="true" aria-label="Админ-панель">
+    <h2>🛠 Админ-панель</h2>
+    <label for="adminNames">Список имён (по одному на строке)</label>
+    <textarea id="adminNames" spellcheck="false" autocomplete="off"></textarea>
+    <label for="adminGreet">Строки приветствия (по одной на строке, меняются по кругу)</label>
+    <textarea id="adminGreet" spellcheck="false" autocomplete="off" placeholder="Приветствую тебя на Тайном Санте 6.1"></textarea>
+    <div class="adminStat" id="adminStats"></div>
+    <div class="adminStat adminLogHead">🎯 Кто кому выпал <span class="adminBadge" id="adminLogCount">0</span></div>
+    <div class="adminNote">Прокруты на этом устройстве / в этом браузере</div>
+    <div id="adminLog"></div>
+    <div class="adminRowBtns">
+      <button type="button" class="adminBtn" id="adminSave">💾 Сохранить</button>
+      <button type="button" class="adminBtn" id="adminReset">🔄 Сбросить результат</button>
+    </div>
+    <div class="adminRowBtns">
+      <button type="button" class="adminBtn sec" id="adminResetAll">♻ Новая игра (сбросить всё)</button>
+    </div>
+    <div class="adminRowBtns">
+      <button type="button" class="adminBtn sec" id="adminCopyLink">🔗 Ссылка для телефона</button>
+      <button type="button" class="adminBtn sec" id="adminClearLog">🧹 Очистить историю</button>
+    </div>
+    <div id="adminLinkRow">
+      <input type="text" id="adminLink" readonly>
+    </div>
+    <div class="adminStatus" id="adminStatus"></div>
+    <details class="adminDetails">
+      <summary>Резервная копия настроек (JSON)</summary>
+      <textarea id="adminBackup" spellcheck="false" autocomplete="off" placeholder="Вставьте сюда JSON и нажмите «Импорт»"></textarea>
+      <div class="adminRowBtns">
+        <button type="button" class="adminBtn sec" id="adminExport">📋 Экспорт</button>
+        <button type="button" class="adminBtn sec" id="adminImport">📥 Импорт</button>
+      </div>
+    </details>
+    <div class="adminRowBtns">
+      <button type="button" class="adminBtn sec" id="adminClose">✖ Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div id="blizzard"><canvas id="blizzardCanvas"></canvas></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= Имена ================= */
+  var DEFAULT_NAMES = ['Максим Петухов', 'Рогов Денис', 'Степан Константинов', 'Смирнова Кристина',
+                  'Иван Сударев', 'Егоркина Вера', 'Крымец Марк', 'Чистяков Михаил',
+                  'Кудрин Роман', 'Даниленко София', 'Иванченко Никита', 'Кирилл Янушонис',
+                  'Висков Тимофей', 'Орлов Никола', 'Баштовенко Степан', 'Журавлев Владислав',
+                  'Журавлев Ярослав', 'Петухов Максим', 'Черкашин Артур', 'Степан Савинцев',
+                  'Литвинов Максим', 'Колеганова Александра', 'Моисеева Полина', 'Лысых Даниил',
+                  'Старостин Марк', 'Леханов Мирон', 'Антонина Родителева', 'Дмитрий Фомин',
+                  'Дмитрий Буткевич', 'Артур Хаткутов',
+                  'Петух Анна', 'Вероника Карполенко', 'Фёдоров Александр'];
+  var DEFAULT_GREETINGS = [
+    'Приветствую тебя на Тайном Санте 6.1',
+    'Пусть подарок найдёт тебя первым!',
+    'Крути колесо — узнай, кому даришь!',
+    'Праздник уже совсем близко!',
+    'Снег кружится, чудеса случаются!'
+  ];
+  var STORE_NAMES = 'ss61_names';
+  var STORE_RESULT = 'ss61_result';
+  var STORE_LOG = 'ss61_log';
+  var STORE_GREET = 'ss61_greet';
+  var STORE_USED = 'ss61_used';
+  var STORE_BY = 'ss61_drawn_by';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function parseNames(text) {
+    return String(text == null ? '' : text).split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+  }
+  function parseGreetings(text) {
+    return String(text == null ? '' : text).split(/\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+  }
+  // В хранилище лежит JSON-массив строк; старый одиночный текст тоже понимаем
+  function parseGreetingsStored(raw) {
+    if (!raw) return null;
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        var arr = parseGreetings(parsed.join('\n'));
+        if (arr.length) return arr;
+      }
+    } catch (e) {}
+    var single = String(raw).trim();
+    return single ? [single] : null;
+  }
+
+  // Кодирование настроек в ссылку (#cfg=...) для переноса на телефон
+  function encodeCfg(cfg) {
+    var bytes = new TextEncoder().encode(JSON.stringify(cfg));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeCfg(str) {
+    try {
+      var b64 = String(str).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var json = window.TextDecoder ? new TextDecoder().decode(bytes) : decodeURIComponent(escape(bin));
+      return JSON.parse(json);
+    } catch (e) { return null; }
+  }
+
+  // Список имён (может быть изменён в админ-панели)
+  var allNames = DEFAULT_NAMES.slice();
+  try {
+    var savedNames = JSON.parse(lsGet(STORE_NAMES) || 'null');
+    if (Array.isArray(savedNames) && savedNames.length) {
+      var cleanedSaved = parseNames(savedNames.join('\n'));
+      if (cleanedSaved.length) allNames = cleanedSaved;
+    }
+  } catch (e) {}
+  if (!allNames.length) allNames = DEFAULT_NAMES.slice();
+
+  // Строки приветствия (могут быть изменены в админ-панели)
+  var greetingLines = parseGreetingsStored(lsGet(STORE_GREET)) || DEFAULT_GREETINGS.slice();
+
+  // Если открыли ссылку с настройками (#cfg=...) — применяем и сохраняем
+  (function applyHashConfig() {
+    var h = location.hash || '';
+    if (h.indexOf('#cfg=') !== 0) return;
+    var cfg = decodeCfg(h.slice(5));
+    if (!cfg || typeof cfg !== 'object') return;
+    var names = Array.isArray(cfg.names) ? parseNames(cfg.names.join('\n')) : [];
+    var greets = Array.isArray(cfg.greetings) ? parseGreetings(cfg.greetings.join('\n')) : [];
+    if (names.length >= 2) {
+      allNames = names;
+      lsSet(STORE_NAMES, JSON.stringify(allNames));
+    }
+    if (greets.length) {
+      greetingLines = greets;
+      lsSet(STORE_GREET, JSON.stringify(greetingLines));
+    }
+    try { history.replaceState(null, '', location.pathname + location.search); }
+    catch (e) { try { location.hash = ''; } catch (e2) {} }
+  })();
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var available = shuffle(allNames);
+
+  /* ================= DOM ================= */
+  var yourNameEl = document.getElementById('yourName');
+  var scrollBtnEl = document.getElementById('scrollBtn');
+  var resultEl = document.getElementById('resultName');
+  var resultPopup = document.getElementById('popupCenter');
+  var wheelStageEl = document.getElementById('wheelStage');
+  var wheelCanvasEl = document.getElementById('wheelCanvas');
+  var greetingEl = document.getElementById('greeting');
+  var greetSubEl = document.getElementById('greetSub');
+  var blizzardEl = document.getElementById('blizzard');
+  var blizzardCanvasEl = document.getElementById('blizzardCanvas');
+  var adminPanelEl = document.getElementById('adminPanel');
+  var adminNamesEl = document.getElementById('adminNames');
+  var adminGreetEl = document.getElementById('adminGreet');
+  var adminStatsEl = document.getElementById('adminStats');
+  var adminLogEl = document.getElementById('adminLog');
+  var adminBackupEl = document.getElementById('adminBackup');
+  var adminStatusEl = document.getElementById('adminStatus');
+  var adminLinkRowEl = document.getElementById('adminLinkRow');
+  var adminLinkEl = document.getElementById('adminLink');
+  var wheelCtx = wheelCanvasEl.getContext('2d');
+  var blizzardCtx = blizzardCanvasEl.getContext('2d');
+
+  /* ================= Приветствие: показ и обновление строк ================= */
+  var greetIdx = Math.floor(Math.random() * greetingLines.length);
+
+  function setGreetingLine(text, animate) {
+    greetSubEl.textContent = text;
+    if (animate) {
+      greetSubEl.classList.remove('swap');
+      void greetSubEl.offsetWidth;
+      greetSubEl.classList.add('swap');
+    }
+  }
+  function applyGreeting(animate) {
+    if (!greetingLines.length) greetingLines = DEFAULT_GREETINGS.slice();
+    greetIdx = ((greetIdx % greetingLines.length) + greetingLines.length) % greetingLines.length;
+    setGreetingLine(greetingLines[greetIdx], animate);
+  }
+  function nextGreetingLine() {
+    if (greetingLines.length < 2) { applyGreeting(false); return; }
+    greetIdx = (greetIdx + 1) % greetingLines.length;
+    setGreetingLine(greetingLines[greetIdx], true);
+  }
+  applyGreeting(false);
+
+  // Строки приветствия сами обновляются по кругу (на всех устройствах)
+  var greetTimer = setInterval(function () {
+    if (!blizzardStarted) nextGreetingLine();
+  }, 2200);
+
+  // При возврате на вкладку приветствие тоже обновляется
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !blizzardStarted) nextGreetingLine();
+  });
+
+  // Возврат из кэша браузера (кнопка «Назад» на телефоне) — как новая загрузка
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { try { location.reload(); } catch (err) {} }
+  });
+
+  /* ================= Колесо ================= */
+  var SIZE = 440;
+  var DPR = 1;
+  var SEG_COLORS = ['#ef5350', '#b71c1c', '#ffd54f', '#4caf50', '#8e0000', '#c62828', '#66bb6a', '#ffb74d'];
+
+  // Чёткий canvas на Retina/мобильных + пересчёт при смене экрана/зума
+  function setupCanvas() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var px = Math.round(SIZE * dpr);
+    if (dpr !== DPR || wheelCanvasEl.width !== px) {
+      DPR = dpr;
+      wheelCanvasEl.width = px;
+      wheelCanvasEl.height = px;
+      wheelCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    drawWheel();
+  }
+
+  function yourNameValue() {
+    var v = (yourNameEl.value || '').trim();
+    return allNames.indexOf(v) === -1 ? '' : v;
+  }
+
+  function showResult(name) {
+    resultEl.textContent = name;
+    resultPopup.classList.add('show');
+  }
+
+  /* ===== Сохранение результата и истории (localStorage) ===== */
+  function addLog(user, name) {
+    var log = [];
+    try { log = JSON.parse(lsGet(STORE_LOG) || '[]'); } catch (e) {}
+    if (!Array.isArray(log)) log = [];
+    log.push({ user: user || '—', name: name, t: Date.now() });
+    if (log.length > 200) log = log.slice(-200);
+    lsSet(STORE_LOG, JSON.stringify(log));
+  }
+
+  /* ===== Уже выпавшие имена (не выпадают повторно) ===== */
+  function parseJSONSafe(raw, fallback) {
+    try { var v = JSON.parse(raw); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function getUsed() {
+    var u = parseJSONSafe(lsGet(STORE_USED), []);
+    if (!Array.isArray(u)) u = [];
+    return u.filter(function (n, i, a) { return allNames.indexOf(n) !== -1 && a.indexOf(n) === i; });
+  }
+  function saveUsed(u) { lsSet(STORE_USED, JSON.stringify(u)); }
+  function getDrawnBy() {
+    var m = parseJSONSafe(lsGet(STORE_BY), {});
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function saveDrawnBy(m) { lsSet(STORE_BY, JSON.stringify(m)); }
+
+  // Если на этом устройстве уже был результат — показываем его,
+  // а из колеса убираем все ранее выпавшие имена
+  function applyStoredResult() {
+    var used = getUsed();
+    var r = lsGet(STORE_RESULT);
+    var hasResult = !!(r && allNames.indexOf(r) !== -1);
+    if (hasResult && used.indexOf(r) === -1) {
+      used.push(r);
+      saveUsed(used);
+    }
+    available = shuffle(allNames.filter(function (n) { return used.indexOf(n) === -1; }));
+    if (hasResult) {
+      done = true;
+      showResult(r);
+    }
+  }
+
+  var rot = 0;
+
+  function drawWheel() {
+    var ctx = wheelCtx;
+    var n = available.length;
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    if (n === 0) return;
+
+    var C = 220, R = 205, segAngle = 360 / n;
+    var segRad = segAngle * Math.PI / 180;
+    var halfSin = Math.sin(segRad / 2);
+    var rOuter = R - 8;        // край, до которого можно писать
+
+    ctx.save();
+    ctx.translate(C, C);
+
+    for (var i = 0; i < n; i++) {
+      var start = rot + i * segAngle - 90;
+      var end = start + segAngle;
+
+      // ячейка (сегмент)
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, start * Math.PI / 180, end * Math.PI / 180);
+      ctx.closePath();
+      ctx.fillStyle = SEG_COLORS[i % SEG_COLORS.length];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.38)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // подпись строго внутри своей ячейки
+      var name = available[i];
+      var rad = (start + segAngle / 2) * Math.PI / 180;
+      var flip = Math.cos(rad) < 0;
+
+      // подбираем размер шрифта и начало текста так, чтобы он не выходил за ячейку
+      var fs = 16;
+      var r0 = 44;
+      var textW = 0;
+      while (fs > 7) {
+        ctx.font = 'bold ' + fs + 'px "Trebuchet MS", "Segoe UI", Arial, sans-serif';
+        textW = ctx.measureText(name).width;
+        // на радиусе r0 ширина ячейки = 2 * r0 * sin(segRad/2) — текст должен влезть по высоте
+        r0 = Math.max(44, Math.ceil((fs * 0.7) / halfSin));
+        if (r0 + textW <= rOuter) break;
+        fs--;
+      }
+
+      ctx.save();
+      ctx.rotate(flip ? rad + Math.PI : rad);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,.55)';
+      ctx.shadowBlur = 2;
+      ctx.fillText(name, flip ? -(r0 + textW) : r0, 0);
+      ctx.restore();
+    }
+
+    // ободок и центр
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.strokeStyle = '#43a047';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0f1e';
+    ctx.fill();
+    ctx.strokeStyle = '#ffd54f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  var lastWheel = 0;
+  var DEBOUNCE = 400;
+  var done = false;
+  var siteReady = false;
+  var spinning = false;
+  var spinTimer = null;
+
+  function dropNext() {
+    var now = Date.now();
+    if (now - lastWheel < DEBOUNCE) return;
+    if (!siteReady || done || spinning || available.length === 0) return;
+    var userName = yourNameValue();
+    if (userName === '') return;
+    // Этот человек уже крутил — показываем его результат, второй раз не крутит
+    var drawnBy = getDrawnBy();
+    if (drawnBy[userName] && allNames.indexOf(drawnBy[userName]) !== -1) {
+      showResult(drawnBy[userName]);
+      setTimeout(function () { if (!done) resultPopup.classList.remove('show'); }, 3000);
+      return;
+    }
+    lastWheel = now;
+    spinning = true;
+
+    // выбираем случайный сегмент
+    var n = available.length;
+    var j = Math.floor(Math.random() * n);
+    var name = available[j];
+
+    // поворот так, чтобы сегмент j оказался сверху
+    var segAngle = 360 / n;
+    var mid0 = j * segAngle - 90 + segAngle / 2;
+    rot = ((-90 - mid0) % 360 + 360) % 360;
+
+    wheelStageEl.style.transition = 'transform 1.5s ease';
+    wheelStageEl.style.transform = 'rotate(' + rot + 'deg)';
+
+    // после анимации обрабатываем результат
+    spinTimer = setTimeout(function () {
+      spinTimer = null;
+      spinning = false;
+      // Любое имя считается результатом (даже если это твоё)
+      done = true;
+      showResult(name);
+      lsSet(STORE_RESULT, name);
+      addLog(userName, name);
+      // запоминаем, что имя уже выпало и кто его вытянул
+      var used = getUsed();
+      if (used.indexOf(name) === -1) { used.push(name); saveUsed(used); }
+      var by = getDrawnBy();
+      by[userName] = name;
+      saveDrawnBy(by);
+      available.splice(j, 1);
+      rot = 0;
+      wheelStageEl.style.transition = 'none';
+      wheelStageEl.style.transform = 'rotate(0deg)';
+      drawWheel();
+    }, 1500);
+  }
+
+  window.addEventListener('wheel', function (e) {
+    if (adminOpen) return;
+    e.preventDefault();
+    dropNext();
+  }, { passive: false });
+
+  scrollBtnEl.addEventListener('click', dropNext);
+  wheelStageEl.addEventListener('click', dropNext);
+
+  /* ================= Аудио (Web Audio, без внешних файлов) ================= */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var actx = null;
+  var chimePlayed = false;
+  var bgPlaying = false;
+  var bgTimer = null;
+  var bgNext = 0;
+  var bgIdx = 0;
+  var bgRetry = 0;
+
+  // Jingle Bells — короткий праздничный мотив (частоты в Гц, длительность в долях)
+  var BEAT = 0.3;
+  var MELODY = [
+    [659.25, 1], [659.25, 1], [659.25, 2],
+    [659.25, 1], [659.25, 1], [659.25, 2],
+    [659.25, 1], [783.99, 1], [523.25, 1.5], [587.33, 0.5], [659.25, 4],
+    [698.46, 1], [698.46, 1], [698.46, 1.5], [698.46, 0.5],
+    [698.46, 1], [659.25, 1], [659.25, 1], [659.25, 1],
+    [659.25, 1], [587.33, 1], [587.33, 1], [659.25, 1], [587.33, 2], [783.99, 2]
+  ];
+
+  function ensureCtx() {
+    if (!AC) return null;
+    try {
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+    } catch (e) { return null; }
+    return actx;
+  }
+
+  function bell(freq, start, dur, vol) {
+    var ctx = actx;
+    if (!ctx) return;
+    var o1 = ctx.createOscillator();
+    var o2 = ctx.createOscillator();
+    var g = ctx.createGain();
+    var g2 = ctx.createGain();
+    o1.type = 'sine';
+    o1.frequency.value = freq;
+    o2.type = 'triangle';
+    o2.frequency.value = freq * 2;
+    g2.gain.value = 0.22;
+    o2.connect(g2);
+    g2.connect(g);
+    o1.connect(g);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.linearRampToValueAtTime(vol, start + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    g.connect(ctx.destination);
+    o1.start(start); o1.stop(start + dur + 0.05);
+    o2.start(start); o2.stop(start + dur + 0.05);
+  }
+
+  function playGreetingChime() {
+    if (chimePlayed || !actx || actx.state !== 'running') return;
+    chimePlayed = true;
+    var t0 = actx.currentTime + 0.05;
+    var notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+    var offs = [0, 0.16, 0.32, 0.55, 0.85, 1.0];
+    var durs = [0.5, 0.5, 0.5, 0.9, 0.5, 1.2];
+    for (var i = 0; i < notes.length; i++) {
+      bell(notes[i], t0 + offs[i], durs[i], 0.16);
+    }
+  }
+
+  function scheduleBg() {
+    if (!actx || !bgPlaying || actx.state !== 'running') return;
+    while (bgNext < actx.currentTime + 0.7) {
+      var note = MELODY[bgIdx];
+      bell(note[0], bgNext, Math.max(0.3, note[1] * BEAT * 1.4), 0.08);
+      bgNext += note[1] * BEAT;
+      bgIdx = (bgIdx + 1) % MELODY.length;
+    }
+  }
+
+  function startBgMusic() {
+    if (bgPlaying) return;
+    // Не начинаем музыку, пока Санта ещё говорит
+    if ('speechSynthesis' in window && window.speechSynthesis.speaking && bgRetry < 20) {
+      bgRetry++;
+      setTimeout(startBgMusic, 500);
+      return;
+    }
+    var ctx = ensureCtx();
+    if (!ctx || ctx.state !== 'running') return;
+    bgPlaying = true;
+    bgRetry = 0;
+    bgNext = ctx.currentTime + 0.15;
+    bgIdx = 0;
+    scheduleBg();
+    bgTimer = setInterval(scheduleBg, 200);
+  }
+
+  /* ================= Голос Санты ================= */
+  var voiceDone = false;
+
+  function santaSpeak() {
+    if (voiceDone) return false;
+    if (!('speechSynthesis' in window)) return false;
+    var synth = window.speechSynthesis;
+    // Уже говорит — не перезапускаем
+    if (synth.speaking || synth.pending) return false;
+    try {
+      synth.cancel();
+      var u1 = new SpeechSynthesisUtterance('Ho ho ho!');
+      u1.lang = 'en-US';
+      u1.pitch = 0.35;
+      u1.rate = 0.85;
+      u1.volume = 1;
+      u1.onend = function () {
+        voiceDone = true;
+        if (!blizzardStarted) startBlizzard();
+      };
+      synth.speak(u1);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function unlockAudio() {
+    var ctx = ensureCtx();
+    if (ctx) {
+      var tryStart = function () {
+        if (ctx.state !== 'running') return;
+        if (!chimePlayed && !siteReady) playGreetingChime();
+        if (siteReady) startBgMusic();
+      };
+      if (ctx.state === 'running') tryStart();
+      else if (ctx.resume) ctx.resume().then(tryStart).catch(function () {});
+    }
+    // Синтез речи в большинстве браузеров требует действия пользователя
+    if (!voiceDone && !siteReady) santaSpeak();
+  }
+
+  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
+    window.addEventListener(ev, unlockAudio, { passive: true });
+  });
+
+  /* ================= Метель ================= */
+  var GREETING_MS = 6500;
+  var blizzardStarted = false;
+  var bParts = [];
+  var bRAF = 0;
+  var bLast = 0;
+  var bW = 0;
+  var bH = 0;
+
+  function bInit() {
+    bW = blizzardCanvasEl.width = window.innerWidth;
+    bH = blizzardCanvasEl.height = window.innerHeight;
+    // меньше частиц на телефонах — плавнее и экономнее
+    var count = Math.min(280, Math.max(70, Math.floor(bW * bH / 3800)));
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) count = Math.min(count, 60);
+    bParts = [];
+    for (var i = 0; i < count; i++) {
+      var depth = Math.random();
+      bParts.push({
+        x: Math.random() * bW,
+        y: Math.random() * bH,
+        vx: -(320 + depth * 900),
+        vy: 80 + depth * 420,
+        len: 8 + depth * 26,
+        w: 0.6 + depth * 1.8,
+        a: 0.25 + depth * 0.6
+      });
+    }
+  }
+
+  function bFrame(ts) {
+    if (!bLast) bLast = ts;
+    var dt = Math.min(0.05, (ts - bLast) / 1000);
+    bLast = ts;
+    blizzardCtx.clearRect(0, 0, bW, bH);
+    blizzardCtx.lineCap = 'round';
+    for (var i = 0; i < bParts.length; i++) {
+      var p = bParts[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < -60 || p.y > bH + 60) {
+        p.x = bW + Math.random() * 200;
+        p.y = Math.random() * bH * 0.8 - 20;
+      }
+      blizzardCtx.strokeStyle = 'rgba(255,255,255,' + p.a.toFixed(2) + ')';
+      blizzardCtx.lineWidth = p.w;
+      blizzardCtx.beginPath();
+      blizzardCtx.moveTo(p.x, p.y);
+      blizzardCtx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+      blizzardCtx.stroke();
+    }
+    bRAF = requestAnimationFrame(bFrame);
+  }
+
+  function startBlizzard() {
+    if (blizzardStarted) return;
+    blizzardStarted = true;
+    bInit();
+    bLast = 0;
+    bRAF = requestAnimationFrame(bFrame);
+    blizzardEl.classList.add('active');
+
+    // Приветствие уходит, сайт открывается
+    setTimeout(function () {
+      greetingEl.classList.add('hide');
+      siteReady = true;
+      startBgMusic();
+    }, 900);
+
+    // Метель стихает
+    setTimeout(function () {
+      blizzardEl.classList.remove('active');
+    }, 1900);
+
+    setTimeout(function () {
+      if (bRAF) { cancelAnimationFrame(bRAF); bRAF = 0; }
+      blizzardCtx.clearRect(0, 0, bW, bH);
+      bParts = [];
+    }, 2700);
+  }
+
+  // Клик по приветствию — сразу перейти к сайту (голос при этом доскажет)
+  greetingEl.addEventListener('click', function () {
+    if (!blizzardStarted) startBlizzard();
+    santaSpeak();
+  });
+
+  /* ================= Снег ================= */
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function createSnow() {
+    if (prefersReducedMotion()) return;
+    var w = window.innerWidth;
+    var count = w < 600 ? 16 : (w < 1024 ? 24 : 36);
+    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) count = Math.min(count, 14);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement('div');
+      s.className = 'snow';
+      s.textContent = '❄';
+      s.setAttribute('aria-hidden', 'true');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (6 + Math.random() * 10) + 'px';
+      s.style.opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+      s.style.animationDuration = (4 + Math.random() * 5) + 's';
+      s.style.animationDelay = (-Math.random() * 6) + 's';
+      frag.appendChild(s);
+    }
+    document.body.appendChild(frag);
+  }
+
+  // Пересчёт canvas при повороте экрана / изменении размера окна
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      setupCanvas();
+      if (blizzardStarted && bRAF) bInit();
+    }, 150);
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { setupCanvas(); }, 300);
+  });
+
+  /* ================= Админ-панель (открывается вводом «vd») ================= */
+  var adminOpen = false;
+  var syncChannel = null;
+
+  function setAdminStatus(msg, isError) {
+    if (!adminStatusEl) return;
+    adminStatusEl.textContent = msg || '';
+    adminStatusEl.className = 'adminStatus' + (isError ? ' error' : '');
+  }
+
+  function renderAdmin() {
+    adminNamesEl.value = allNames.join('\n');
+    adminGreetEl.value = greetingLines.join('\n');
+    var res = lsGet(STORE_RESULT);
+    adminStatsEl.textContent = 'Имён в списке: ' + allNames.length +
+      ' · В колесе: ' + available.length +
+      ' · Результат: ' + (res ? res : 'ещё нет');
+
+    var log = [];
+    try { log = JSON.parse(lsGet(STORE_LOG) || '[]'); } catch (e) {}
+    adminLogEl.textContent = '';
+    adminLogEl.className = '';
+    var cntEl = document.getElementById('adminLogCount');
+    if (cntEl) cntEl.textContent = Array.isArray(log) ? log.length : 0;
+    if (!Array.isArray(log) || !log.length) {
+      adminLogEl.className = 'empty';
+      adminLogEl.textContent = 'Пока никто не крутил.';
+      return;
+    }
+    log.slice().reverse().forEach(function (item) {
+      var d = new Date(item.t || Date.now());
+      var card = document.createElement('div');
+      card.className = 'logCard';
+      var line = document.createElement('div');
+      line.className = 'logLine';
+      var who = document.createElement('span');
+      who.className = 'logWho';
+      who.textContent = item.user || '—';
+      var arrow = document.createElement('span');
+      arrow.className = 'logArrow';
+      arrow.textContent = ' → ';
+      var res = document.createElement('span');
+      res.className = 'logRes';
+      res.textContent = item.name;
+      line.appendChild(who);
+      line.appendChild(arrow);
+      line.appendChild(res);
+      var time = document.createElement('div');
+      time.className = 'logTime';
+      time.textContent = d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      card.appendChild(line);
+      card.appendChild(time);
+      adminLogEl.appendChild(card);
+    });
+  }
+
+  function openAdmin() {
+    if (adminOpen) return;
+    adminOpen = true;
+    yourNameEl.value = '';
+    yourNameEl.blur();
+    adminLinkRowEl.style.display = 'none';
+    adminBackupEl.value = '';
+    setAdminStatus('');
+    renderAdmin();
+    adminPanelEl.classList.add('show');
+    adminPanelEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeAdmin() {
+    if (!adminOpen) return;
+    adminOpen = false;
+    adminPanelEl.classList.remove('show');
+    adminPanelEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function resetResult() {
+    if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; }
+    spinning = false;
+    lsDel(STORE_RESULT);
+    done = false;
+    // выпавшие имена остаются исключёнными из колеса
+    var used = getUsed();
+    available = shuffle(allNames.filter(function (n) { return used.indexOf(n) === -1; }));
+    resultPopup.classList.remove('show');
+    resultEl.textContent = '';
+    rot = 0;
+    wheelStageEl.style.transition = 'none';
+    wheelStageEl.style.transform = 'rotate(0deg)';
+    drawWheel();
+  }
+
+  // Полный сброс — новая игра
+  function resetAll() {
+    if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; }
+    spinning = false;
+    lsDel(STORE_RESULT);
+    lsDel(STORE_USED);
+    lsDel(STORE_BY);
+    lsDel(STORE_LOG);
+    done = false;
+    available = shuffle(allNames);
+    resultPopup.classList.remove('show');
+    resultEl.textContent = '';
+    rot = 0;
+    wheelStageEl.style.transition = 'none';
+    wheelStageEl.style.transform = 'rotate(0deg)';
+    drawWheel();
+    renderAdmin();
+    setAdminStatus('♻ Всё сброшено: имена вернулись на колесо, история очищена.', false);
+  }
+
+  function validateAdminForm() {
+    var names = parseNames(adminNamesEl.value);
+    var greetings = parseGreetings(adminGreetEl.value);
+    if (names.length < 2) {
+      setAdminStatus('Нужно минимум 2 имени в списке участников.', true);
+      return null;
+    }
+    if (!greetings.length) {
+      setAdminStatus('Добавьте хотя бы одну строку приветствия.', true);
+      return null;
+    }
+    return { names: names, greetings: greetings };
+  }
+
+  function broadcastConfig() {
+    try {
+      if ('BroadcastChannel' in window) {
+        if (!syncChannel) syncChannel = new BroadcastChannel('ss61_sync');
+        syncChannel.postMessage({ type: 'config', names: allNames, greetings: greetingLines });
+      }
+    } catch (e) {}
+  }
+
+  function commitConfig(names, greetings) {
+    var namesChanged = names.join('\n') !== allNames.join('\n');
+    allNames = names;
+    lsSet(STORE_NAMES, JSON.stringify(allNames));
+    greetingLines = greetings;
+    lsSet(STORE_GREET, JSON.stringify(greetingLines));
+    greetIdx = 0;
+    applyGreeting(true);
+    if (namesChanged) resetResult();
+    renderAdmin();
+    broadcastConfig();
+    return namesChanged;
+  }
+
+  function applyRemoteConfig(data) {
+    if (!data || typeof data !== 'object') return;
+    var namesChanged = false;
+    if (Array.isArray(data.names)) {
+      var names = parseNames(data.names.join('\n'));
+      if (names.length >= 2) {
+        namesChanged = names.join('\n') !== allNames.join('\n');
+        allNames = names;
+      }
+    }
+    if (Array.isArray(data.greetings)) {
+      var greets = parseGreetings(data.greetings.join('\n'));
+      if (greets.length) {
+        greetingLines = greets;
+        greetIdx = 0;
+        applyGreeting(false);
+      }
+    }
+    if (namesChanged) resetResult();
+    if (adminOpen) renderAdmin();
+  }
+
+  // Синхронизация между вкладками/окнами на одном устройстве
+  try {
+    if ('BroadcastChannel' in window) {
+      syncChannel = new BroadcastChannel('ss61_sync');
+      syncChannel.onmessage = function (ev) {
+        if (ev.data && ev.data.type === 'config') applyRemoteConfig(ev.data);
+      };
+    }
+  } catch (e) { syncChannel = null; }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORE_NAMES && e.newValue) {
+      try {
+        var arr = JSON.parse(e.newValue);
+        if (Array.isArray(arr)) {
+          var names = parseNames(arr.join('\n'));
+          if (names.length >= 2 && names.join('\n') !== allNames.join('\n')) {
+            allNames = names;
+            resetResult();
+            if (adminOpen) renderAdmin();
+          }
+        }
+      } catch (err) {}
+    } else if (e.key === STORE_GREET) {
+      var g = parseGreetingsStored(e.newValue);
+      if (g) {
+        greetingLines = g;
+        greetIdx = 0;
+        applyGreeting(false);
+        if (adminOpen) renderAdmin();
+      }
+    } else if (e.key === STORE_LOG && adminOpen) {
+      renderAdmin();
+    }
+  });
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return fallbackCopy(text); }
+      );
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  // «vd» можно набрать в любом месте страницы (в т.ч. в поле имени на телефоне)
+  yourNameEl.addEventListener('input', function () {
+    var v = yourNameEl.value.trim().toLowerCase();
+    if (v === 'vd' || v === 'мв') openAdmin();
+  });
+
+  var vdBuf = '';
+  var vdBufTime = 0;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && adminOpen) { closeAdmin(); return; }
+    if (adminOpen) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) { vdBuf = ''; return; }
+    var t = e.target;
+    var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
+    if ((tag === 'input' || tag === 'textarea' || tag === 'select') && t.id !== 'yourName') {
+      vdBuf = '';
+      return;
+    }
+    var ch = '';
+    if (e.code === 'KeyV') ch = 'v';
+    else if (e.code === 'KeyD') ch = 'd';
+    else if (typeof e.key === 'string' && e.key.length === 1) ch = e.key.toLowerCase();
+    if (!ch) return;
+    var now = Date.now();
+    if (now - vdBufTime > 1500) vdBuf = '';
+    vdBufTime = now;
+    vdBuf = (vdBuf + ch).slice(-2);
+    if (vdBuf === 'vd') {
+      vdBuf = '';
+      openAdmin();
+    }
+  }, true);
+
+  document.getElementById('adminSave').addEventListener('click', function () {
+    var form = validateAdminForm();
+    if (!form) return;
+    commitConfig(form.names, form.greetings);
+    setAdminStatus('✅ Сохранено. Изменения уже применены (и в других вкладках).', false);
+  });
+
+  document.getElementById('adminReset').addEventListener('click', function () {
+    resetResult();
+    renderAdmin();
+    setAdminStatus('Результат сброшен — можно крутить дальше (выпавшие имена больше не выпадут).', false);
+  });
+
+  document.getElementById('adminResetAll').addEventListener('click', function () {
+    resetAll();
+  });
+
+  document.getElementById('adminCopyLink').addEventListener('click', function () {
+    var form = validateAdminForm();
+    if (!form) return;
+    commitConfig(form.names, form.greetings);
+    var link = location.href.split('#')[0] + '#cfg=' + encodeCfg({ names: allNames, greetings: greetingLines });
+    adminLinkRowEl.style.display = 'block';
+    adminLinkEl.value = link;
+    try {
+      adminLinkEl.focus();
+      adminLinkEl.select();
+      adminLinkEl.setSelectionRange(0, link.length);
+    } catch (e) {}
+    copyToClipboard(link).then(function (ok) {
+      if (ok) {
+        setAdminStatus(location.protocol === 'file:'
+          ? '🔗 Ссылка скопирована. На телефоне она сработает, если сайт выложен в интернете (http/https); для локального файла используйте экспорт JSON.'
+          : '🔗 Ссылка скопирована — откройте её на телефоне, настройки применятся сами.', false);
+      } else {
+        setAdminStatus('Ссылка ниже — скопируйте её вручную.', true);
+      }
+    });
+  });
+
+  document.getElementById('adminExport').addEventListener('click', function () {
+    var form = validateAdminForm();
+    if (!form) return;
+    adminBackupEl.value = JSON.stringify({ names: form.names, greetings: form.greetings }, null, 2);
+    try { adminBackupEl.focus(); adminBackupEl.select(); } catch (e) {}
+    setAdminStatus('📋 Настройки в поле ниже — скопируйте текст и перенесите на другое устройство.', false);
+  });
+
+  document.getElementById('adminImport').addEventListener('click', function () {
+    var cfg = null;
+    try { cfg = JSON.parse(adminBackupEl.value); } catch (e) {}
+    if (!cfg || typeof cfg !== 'object') {
+      setAdminStatus('Не удалось разобрать JSON.', true);
+      return;
+    }
+    var names = Array.isArray(cfg.names) ? parseNames(cfg.names.join('\n')) : [];
+    var greets = Array.isArray(cfg.greetings) ? parseGreetings(cfg.greetings.join('\n')) : [];
+    if (names.length < 2 || !greets.length) {
+      setAdminStatus('В JSON нет списка имён (от 2) или строк приветствия.', true);
+      return;
+    }
+    commitConfig(names, greets);
+    adminBackupEl.value = '';
+    setAdminStatus('✅ Импортировано и сохранено.', false);
+  });
+
+  document.getElementById('adminClearLog').addEventListener('click', function () {
+    lsDel(STORE_LOG);
+    renderAdmin();
+    setAdminStatus('История очищена.', false);
+  });
+
+  document.getElementById('adminClose').addEventListener('click', closeAdmin);
+  adminPanelEl.addEventListener('click', function (e) {
+    if (e.target === adminPanelEl) closeAdmin();
+  });
+
+  /* ================= Старт ================= */
+  applyStoredResult();
+  setupCanvas();
+  createSnow();
+
+  // Праздничный перезвон (если браузер разрешил звук без клика)
+  var initCtx = ensureCtx();
+  if (initCtx && initCtx.state === 'running') playGreetingChime();
+
+  // «Хо-хо-хо!» → метель → сайт
+  santaSpeak();
+
+  // Страховка: если речь не сработала/зависла — всё равно переходим к сайту
+  setTimeout(startBlizzard, GREETING_MS);
+})();
+</script>
+</body>
+</html>
